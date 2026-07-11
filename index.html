@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="RFRemover safely analyzes official Instagram export files in your browser.">
+  <title>RFRemover — Instagram Export Analyzer</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="RFRemover home">RFRemover</a>
+    <nav aria-label="Primary navigation">
+      <a href="#analyzer">Analyze</a>
+      <a href="./privacy.html">Privacy</a>
+      <button id="supportOpen" class="text-button" type="button">Support</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">PRIVATE • LOCAL • PASSWORD-FREE</p>
+      <h1>Instagram lists,<br>checked properly.</h1>
+      <p class="hero-copy">Upload your official Instagram export. RFRemover extracts confirmed usernames only and creates clean reports without sending your files anywhere.</p>
+      <a class="primary-button" href="#analyzer">Analyze export</a>
+      <div class="trust-row" aria-label="Privacy features">
+        <span>No login</span><span>No scraping</span><span>No server upload</span>
+      </div>
+    </section>
+
+    <section id="analyzer" class="container analyzer-section">
+      <div class="section-heading">
+        <p class="eyebrow">ANALYZER</p>
+        <h2>Choose your upload method</h2>
+        <p>For the best result, upload the untouched Instagram ZIP in JSON format with the date range set to All time.</p>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Upload method">
+        <button class="mode active" data-mode="auto" type="button">Automatic ZIP</button>
+        <button class="mode" data-mode="manual" type="button">Manual files</button>
+        <button class="mode" data-mode="paste" type="button">Paste requests</button>
+      </div>
+
+      <div id="autoPanel" class="panel">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose Instagram export files">
+          <input id="autoInput" type="file" multiple hidden accept=".zip,.json,.html,.htm,.txt,.pdf">
+          <div class="upload-icon" aria-hidden="true">↑</div>
+          <strong>Drop your Instagram export here</strong>
+          <span>ZIP recommended • JSON, HTML, TXT and text-based PDF supported</span>
+          <button id="chooseAuto" class="primary-button" type="button">Choose files</button>
+        </div>
+      </div>
+
+      <div id="manualPanel" class="panel hidden">
+        <div class="manual-grid">
+          <label><span>Followers</span><input id="followersInput" type="file" multiple accept=".json,.html,.htm,.txt,.pdf"></label>
+          <label><span>Following</span><input id="followingInput" type="file" multiple accept=".json,.html,.htm,.txt,.pdf"></label>
+          <label><span>Pending requests sent</span><input id="pendingInput" type="file" multiple accept=".json,.html,.htm,.txt,.pdf"></label>
+          <label><span>Requests received</span><input id="requestsInput" type="file" multiple accept=".json,.html,.htm,.txt,.pdf"></label>
+        </div>
+        <button id="manualAnalyze" class="primary-button" type="button">Analyze labelled files</button>
+      </div>
+
+      <div id="pastePanel" class="panel hidden">
+        <label class="paste-label">
+          <span>List type</span>
+          <select id="pasteType">
+            <option value="pending">Pending requests sent</option>
+            <option value="requests">Requests received</option>
+          </select>
+        </label>
+        <label class="paste-label">
+          <span>Paste exported text</span>
+          <textarea id="pasteText" rows="11" placeholder="Paste text containing Username labels, @handles, or Instagram profile links..."></textarea>
+        </label>
+        <button id="pasteAnalyze" class="primary-button" type="button">Extract usernames</button>
+      </div>
+
+      <div class="analyzer-actions"><button id="resetBtn" class="secondary-button" type="button">Reset analyzer</button></div>
+
+      <div id="progress" class="progress hidden" aria-live="polite">
+        <div class="progress-track"><span id="progressBar"></span></div>
+        <p id="status">Preparing…</p>
+      </div>
+      <div id="scanSummary" class="scan-summary hidden"></div>
+    </section>
+
+    <section id="results" class="container results-section hidden">
+      <div class="section-heading">
+        <p class="eyebrow">RESULTS</p>
+        <h2>Verified reports</h2>
+        <p id="resultNotice"></p>
+      </div>
+
+      <div id="stats" class="stats"></div>
+      <div id="warnings" class="warnings hidden"></div>
+      <div id="tabs" class="result-tabs" aria-label="Result categories"></div>
+
+      <div class="report-header">
+        <div><h3 id="currentReportTitle">Followers</h3><p id="currentReportCount">0 accounts</p></div>
+      </div>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search username" aria-label="Search username">
+        <select id="sort" aria-label="Sort usernames">
+          <option value="az">A–Z</option>
+          <option value="za">Z–A</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+        <button id="copyBtn" type="button">Copy</button>
+        <button id="csvBtn" type="button">CSV</button>
+        <button id="pdfBtn" type="button">PDF</button>
+      </div>
+
+      <div id="list" class="result-list"></div>
+      <div class="pagination">
+        <button id="prev" type="button">Previous</button>
+        <span id="pageInfo">Page 1 of 1</span>
+        <button id="next" type="button">Next</button>
+      </div>
+    </section>
+
+    <section class="container information-section">
+      <div class="section-heading"><p class="eyebrow">REPORTS</p><h2>Exactly what RFRemover shows</h2></div>
+      <div class="feature-grid">
+        <article><h3>Followers</h3><p>Accounts that follow you.</p></article>
+        <article><h3>Following</h3><p>Accounts you follow.</p></article>
+        <article><h3>Pending requests</h3><p>Requests you sent that remain unconfirmed.</p></article>
+        <article><h3>Followers you don’t follow back</h3><p>Your followers missing from your Following list.</p></article>
+        <article><h3>Following that don’t follow you</h3><p>Accounts you follow missing from your Followers list.</p></article>
+        <article><h3>Requests</h3><p>Received follow-request data when Instagram includes it.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>RFRemover • Not affiliated with Instagram or Meta</span>
+    <button id="supportFooter" class="text-button" type="button">Support</button>
+  </footer>
+
+  <div id="supportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+    <div class="modal-backdrop" data-close></div>
+    <div class="dialog">
+      <button class="close-button" data-close type="button" aria-label="Close">×</button>
+      <p class="eyebrow">SUPPORT</p>
+      <h2 id="supportTitle">If you like this, you can buy me a coffee.</h2>
+      <img src="./support-qr.svg" alt="Support payment QR code">
+      <p>Scan the QR code with a supported payment app.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./jszip.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
